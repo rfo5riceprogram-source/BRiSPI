@@ -1,4 +1,6 @@
 import { getSupabaseClient } from './supabase';
+import { mountAdverseDataPage } from './adverse-data';
+import { mountLoginPage, mountMapPage, mountPracticesPage, renderLoginPage, renderMapPage, renderPracticesPage } from './public-pages';
 
 type ChartType = 'bar' | 'hbar' | 'line' | 'donut' | 'pie';
 
@@ -68,24 +70,51 @@ export function renderPage(title: string): string {
             </div>`;
     }
 
-    if (title === 'Interactive Map') {
+    if (title === 'Adverse Data') {
         return `
-            <section class="map-page">
-                <div class="page-head"><h1>Interactive Map</h1></div>
-                <div class="atlas-map">
-                    <iframe
-                        src="https://app.atlas.co/shared/ZT79CNirH2B9GdV4NlMY?interfaceId=PmIew1XYzx5PVBWXL6FE"
-                        title="Bicol Rice Stress Hub interactive map"
-                        allow="fullscreen; clipboard-write"
-                        loading="lazy"></iframe>
+            <section>
+                <div id="adverse-content">
+                    <div class="card" role="status"><p class="muted">Loading adverse data...</p></div>
                 </div>
             </section>`;
+    }
+
+    if (title === 'Interactive Map') {
+        return renderMapPage();
+    }
+
+    if (title === 'Farm Practices') {
+        return renderPracticesPage();
+    }
+
+    if (title === 'Login') {
+        return renderLoginPage();
     }
 
     return `<section class="page-head"><h1>${escapeHtml(title)}</h1></section>`;
 }
 
 export function mountPage(title: string): void {
+    if (title === 'Adverse Data') {
+        mountAdverseDataPage();
+        return;
+    }
+
+    if (title === 'Interactive Map') {
+        mountMapPage();
+        return;
+    }
+
+    if (title === 'Farm Practices') {
+        mountPracticesPage();
+        return;
+    }
+
+    if (title === 'Login') {
+        mountLoginPage();
+        return;
+    }
+
     if (title !== 'Home') {
         return;
     }

@@ -14,6 +14,18 @@ document.querySelector<HTMLDivElement>('#site')!.innerHTML = `
         </span>
       </a>
       <nav class="pills" id="nav" aria-label="Main"></nav>
+      <button class="theme-toggle" id="theme-toggle" type="button" aria-label="Dark mode" aria-pressed="false" title="Toggle dark mode">
+        <span class="sr-only">Dark mode</span>
+        <span class="theme-toggle-scene" aria-hidden="true">
+          <span class="theme-toggle-clouds"></span>
+          <span class="theme-toggle-stars"></span>
+          <span class="theme-toggle-knob">
+            <span class="theme-toggle-crater theme-toggle-crater-one"></span>
+            <span class="theme-toggle-crater theme-toggle-crater-two"></span>
+            <span class="theme-toggle-crater theme-toggle-crater-three"></span>
+          </span>
+        </span>
+      </button>
     </div>
   </header>
   <main class="wrap" id="app" tabindex="-1"></main>
@@ -52,5 +64,39 @@ document.querySelector<HTMLDivElement>('#site')!.innerHTML = `
     </div>
   </footer>
 `;
+
+type ThemePreference = 'light' | 'dark';
+
+const themeButton = document.querySelector<HTMLButtonElement>('#theme-toggle');
+if (!themeButton) {
+  throw new Error('The theme toggle is missing from the application shell.');
+}
+const button: HTMLButtonElement = themeButton;
+
+const themeQuery = window.matchMedia('(prefers-color-scheme: dark)');
+const savedTheme = localStorage.getItem('brispih-theme');
+let themePreference: ThemePreference | null = savedTheme === 'light' || savedTheme === 'dark' ? savedTheme : null;
+
+function applyTheme(): void {
+  if (themePreference) {
+    document.documentElement.dataset.theme = themePreference;
+  } else {
+    delete document.documentElement.dataset.theme;
+  }
+
+  const isDark = themePreference === 'dark' || (themePreference === null && themeQuery.matches);
+  button.setAttribute('aria-pressed', String(isDark));
+}
+
+button.addEventListener('click', () => {
+  const isDark = themePreference === 'dark' || (themePreference === null && themeQuery.matches);
+  themePreference = isDark ? 'light' : 'dark';
+  localStorage.setItem('brispih-theme', themePreference);
+  applyTheme();
+});
+themeQuery.addEventListener('change', () => {
+  if (themePreference === null) applyTheme();
+});
+applyTheme();
 
 startRouter();
